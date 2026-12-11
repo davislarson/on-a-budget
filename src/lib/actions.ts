@@ -2,7 +2,8 @@
 
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { db } from "@/db";
+import { BACKUP_DIR, db } from "@/db";
+import { createBackup } from "@/db/backup";
 import {
   accountTypes,
   accounts,
@@ -750,4 +751,15 @@ export async function dismissSuggestions(merchantKey: string) {
     .where(and(eq(categorySuggestions.merchantKey, merchantKey), eq(categorySuggestions.status, "pending")))
     .run();
   revalidateAll();
+}
+
+export async function backUpNow(): Promise<ActionState> {
+  try {
+    const backup = createBackup(db.$client, BACKUP_DIR, "manual");
+    revalidatePath("/backup");
+    return { message: `Saved ${backup.name}.` };
+  } catch (error) {
+    console.error("Manual backup failed:", error);
+    return { error: "Couldn't save a backup. Check that the data folder can be written to." };
+  }
 }
