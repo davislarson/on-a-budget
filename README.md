@@ -16,6 +16,13 @@ To try things out without touching your real data, point the app at a separate d
 BUDGET_DB_PATH=data/test-budget.sqlite npm run dev
 ```
 
+## Backups
+
+The first time the app starts each day it copies the database to
+`data/backups/budget/` and keeps the newest 10 copies. The **Backup** page has "Back up now",
+downloads of each copy, a download of the whole database, a CSV export of every transaction,
+and the steps to restore a copy. Keep a downloaded copy somewhere other than this computer too.
+
 ## AI category suggestions
 
 After each CSV import, a local [Ollama](https://ollama.com) model suggests categories for whatever your rules didn't cover, and you review them before anything changes. Nothing leaves your computer. Install Ollama, keep it running, and download the model:

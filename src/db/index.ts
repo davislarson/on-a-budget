@@ -2,15 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+import { backupDirFor, dailyBackup } from "./backup";
 import * as schema from "./schema";
 import { seedCategories } from "./seed";
 
 // BUDGET_DB_PATH points the app at a different database file, e.g. a throwaway
 // one for testing, so the real data in data/budget.sqlite is never touched.
-const DB_PATH = process.env.BUDGET_DB_PATH
+export const DB_PATH = process.env.BUDGET_DB_PATH
   ? path.resolve(process.env.BUDGET_DB_PATH)
   : path.join(process.cwd(), "data", "budget.sqlite");
 const DATA_DIR = path.dirname(DB_PATH);
+export const BACKUP_DIR = backupDirFor(DB_PATH);
 
 const CREATE_SQL = `
 CREATE TABLE IF NOT EXISTS accounts (
@@ -111,11 +113,25 @@ function addMissingColumns(sqlite: Database.Database) {
   }
 }
 
+// Once a day, copy the database before anything else touches it, so a bad
+// schema change or a mistake can be rolled back. A new, empty database isn't
+// worth copying, and a failed copy must not stop the app from starting.
+function backUpOnStart(sqlite: Database.Database) {
+  try {
+    const backup = dailyBackup(sqlite, BACKUP_DIR);
+    if (backup) console.log(`Backed up the database to ${path.join(BACKUP_DIR, backup.name)}`);
+  } catch (error) {
+    console.error("Couldn't back up the database:", error);
+  }
+}
+
 function createDb() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+  const isNew = !fs.existsSync(DB_PATH) || fs.statSync(DB_PATH).size === 0;
   const sqlite = new Database(DB_PATH);
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
+  if (!isNew) backUpOnStart(sqlite);
   sqlite.exec(CREATE_SQL);
   addMissingColumns(sqlite);
   const db = drizzle(sqlite, { schema });

@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/accounts", label: "Accounts" },
   { href: "/import", label: "Import" },
   { href: "/trends", label: "Trends" },
+  { href: "/backup", label: "Backup" },
 ];
 
 export function Nav() {
