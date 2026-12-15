@@ -44,3 +44,4 @@ next-env.d.ts
 /data/ai-accuracy-report.txt
 /uploads/
 *.csv
+/data/backups/
