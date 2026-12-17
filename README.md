@@ -16,6 +16,22 @@ To try things out without touching your real data, point the app at a separate d
 BUDGET_DB_PATH=data/test-budget.sqlite npm run dev
 ```
 
+### Desktop app (macOS)
+
+To start the app by double-clicking an icon instead of using a terminal, build the launcher:
+
+```bash
+scripts/build-desktop-app.sh
+```
+
+That puts **On a Budget.app** on your Desktop. It starts the server (or reuses one that's
+already running), opens the page in your browser, and stays in the Dock; quitting it stops the
+server it started. The start and stop scripts are copied into the app, so it works whichever
+branch is checked out, and it serves that branch. The project folder's path is built in, so
+rebuild it if the folder moves or after changing the scripts. Server output goes to
+`~/Library/Logs/OnABudget/`. `scripts/app-start.sh` and `scripts/app-stop.sh` do the same from
+a terminal.
+
 ## AI category suggestions
 
 After each CSV import, a local [Ollama](https://ollama.com) model suggests categories for whatever your rules didn't cover, and you review them before anything changes. Nothing leaves your computer. Install Ollama, keep it running, and download the model:
