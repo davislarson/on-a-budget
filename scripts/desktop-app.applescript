@@ -1,12 +1,18 @@
--- Source for the "On a Budget" desktop app. Build it with:
---   osacompile -s -o ~/Desktop/"On a Budget.app" scripts/desktop-app.applescript
+-- Source for the "On a Budget" desktop app. Build it with scripts/build-desktop-app.sh,
+-- which fills in the project folder and copies app-start.sh and app-stop.sh into the
+-- app, so it keeps working whichever branch is checked out.
 -- It stays open in the Dock while the server runs; quitting it stops the server.
 
-property projectDir : "/Users/davislarson/code/on-a-budget"
+property projectDir : "__PROJECT_DIR__"
+
+on runScript(scriptName)
+	set scriptPath to POSIX path of (path to resource scriptName)
+	do shell script "PROJECT_DIR=" & quoted form of projectDir & " " & quoted form of scriptPath
+end runScript
 
 on run
 	try
-		do shell script quoted form of (projectDir & "/scripts/app-start.sh")
+		runScript("app-start.sh")
 	on error message
 		display dialog "On a Budget couldn't start." & return & return & message buttons {"OK"} default button 1 with icon stop
 		quit
@@ -20,7 +26,7 @@ end reopen
 
 on quit
 	try
-		do shell script quoted form of (projectDir & "/scripts/app-stop.sh")
+		runScript("app-stop.sh")
 	end try
 	continue quit
 end quit
