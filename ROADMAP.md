@@ -4,7 +4,7 @@ A local-first personal budgeting app. Next.js 16 (App Router) + Tailwind 4, with
 local SQLite file (`data/budget.sqlite`) accessed through Drizzle. Everything runs on your
 own machine; no financial data leaves it or gets committed.
 
-_Last updated: 2026-11-12_
+_Last updated: 2026-12-11_
 
 ---
 
@@ -34,6 +34,9 @@ _Last updated: 2026-11-12_
 - **Import (`/import`)** — CSV upload with column matching, preview, duplicate skipping,
   remembered mappings, and import history with undo; AI-suggested categories to review, using
   a local Ollama model.
+- **Backup (`/backup`)** — a dated copy of the database on the first start each day (newest 10
+  kept), "Back up now", download of the database or any saved copy, CSV export of all
+  transactions, and restore steps.
 - **Nav and layout** wired up; global CSS moved into layers so Tailwind utilities work.
 
 ### Not built yet
@@ -221,9 +224,18 @@ and you review the suggestions before they apply.
 
 ## Phase 9 — Data safety and quality
 
-- [ ] **Backups**: one-click "export database" and an automatic dated copy of
-  `budget.sqlite` (e.g. on app start, keep the last 10).
-- [ ] Export transactions to CSV.
+- [x] **Backups** ([src/db/backup.ts](src/db/backup.ts)): on the first start each day, before
+  any schema changes run, the database is copied with `VACUUM INTO` to
+  `data/backups/<database name>/auto-<date>_<time>.sqlite`. "Back up now" on `/backup` saves
+  a manual copy; the newest 10 of each kind are kept. A new, empty database isn't copied, and
+  a failed copy is logged without stopping the app.
+- [x] One-click download of the whole database (a fresh copy made at that moment) and of each
+  saved backup.
+- [x] Export all transactions to CSV (date, account, payee, description, category, amount,
+  transfer, source). Text a spreadsheet would run as a formula gets a leading `'`.
+- [ ] Restore a backup from the page. Today it's manual: stop the app, delete the `-wal` and
+  `-shm` files, and replace the database file (the page lists the steps).
+- [ ] Back up automatically before risky actions (undo import, bulk delete).
 - [ ] **One source of truth for the schema.** Tables are defined twice — in
   [schema.ts](src/db/schema.ts) and in raw SQL in [src/db/index.ts](src/db/index.ts) — and
   will drift. Switch to Drizzle migrations (`drizzle.config.ts` is already set up; the
@@ -275,5 +287,6 @@ and you review the suggestions before they apply.
 4. ~~Phase 6A — AI-suggested categories on import~~ — done, apart from examples.
 5. ~~Phase 6 — rules, transfer detection, bulk actions~~ — done; rule previews, transfer
    rules, payee clean-up, and splits remain.
-6. Phases 9–10 (backups, tests, CI) — before trusting it with years of history.
+6. Phases 9–10 (backups, tests, CI) — before trusting it with years of history. Backups
+   and CSV export are done; one schema source, tests, and CI remain.
 7. Phases 7–8 and "Later" as wanted.
